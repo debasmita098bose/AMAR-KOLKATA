@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f2">
+  <title>Amar Kolkata — Your neighbourhood, in the know</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Amar Kolkata home"><span class="brand-mark">আ</span><span>amar<span class="brand-accent">kolkata</span><small>YOUR NEIGHBOURHOOD, IN THE KNOW</small></span></a>
+    <nav id="main-nav" class="nav"><a href="#updates">Updates</a><a href="#discover">Discover</a><a href="#report">Report an issue</a></nav>
+    <button id="menu-toggle" class="menu-toggle" aria-label="Open menu">☰</button>
+    <button class="area-button" id="area-button"><span class="pin">⌖</span> South Kolkata <span>⌄</span></button>
+  </header>
+  <main id="home">
+    <section class="hero wrap">
+      <div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> YOUR CITY, CLOSER</div><h1>Kolkata life,<br><em>all in one place.</em></h1><p>Local notices, neighbourhood events, trusted services and useful updates — for the place you call home.</p>
+        <div class="searchbox"><span>⌕</span><input id="search-input" type="search" placeholder="Try ‘events’, ‘plumber’ or ‘road’" aria-label="Search local information"><button id="search-button">Search</button></div>
+        <div class="quick-links"><a href="#updates">📣 Notices</a><a href="#events">✦ Events</a><a href="#services">⌂ Local services</a></div>
+      </div>
+      <aside class="weather-card"><div class="weather-top"><span>WEATHER IN KOLKATA</span><span class="weather-icon">☀</span></div><div class="temperature">29°<span>°C</span></div><div class="weather-desc">Partly sunny <span>•</span> Feels like 32°</div><div class="weather-rule"></div><div class="weather-bottom"><span>Humidity <b>68%</b></span><span>Wind <b>9 km/h</b></span></div><small class="demo-note">Sample weather for prototype</small></aside>
+    </section>
+    <section class="ticker"><div class="wrap ticker-inner"><span class="ticker-label">CITY NOTE</span><span>Keep an eye out for community updates and verified local information.</span><a href="#updates">See updates →</a></div></section>
+    <section class="section wrap" id="updates"><div class="section-head"><div><div class="eyebrow">STAY INFORMED</div><h2>Happening near you</h2></div><a class="text-link" href="#updates">All notices →</a></div><div class="notice-grid" id="notice-list"></div></section>
+    <section class="section section-soft" id="discover"><div class="wrap"><div class="section-head"><div><div class="eyebrow">MAKE THE MOST OF YOUR AREA</div><h2>Discover your Kolkata</h2></div><span class="small-muted">A little closer to home</span></div><div class="discover-grid">
+      <article class="feature-card events-card" id="events"><div class="feature-icon">✳</div><div class="eyebrow">ON THE CALENDAR</div><h3>Local events</h3><p>Find fairs, sports meets and community gatherings around your neighbourhood.</p><div id="event-list" class="mini-list"></div><a href="#events" class="text-link">Explore events →</a></article>
+      <article class="feature-card services-card" id="services"><div class="feature-icon">⌂</div><div class="eyebrow">PEOPLE NEARBY</div><h3>Local skills & services</h3><p>Find useful skills and independent service providers close to home.</p><div id="service-list" class="service-list"></div><a href="#services" class="text-link">Browse local skills →</a></article>
+      <article class="feature-card issues-card" id="report"><div class="feature-icon">↗</div><div class="eyebrow">HELP YOUR NEIGHBOURHOOD</div><h3>Report a local issue</h3><p>Let others know about a blocked footpath, road disruption or accessibility issue.</p><form id="report-form"><label for="issue-type">What did you notice?</label><select id="issue-type" required><option value="">Choose an issue</option><option>Blocked footpath</option><option>Road disruption</option><option>Accessibility issue</option><option>Other local issue</option></select><label for="issue-location">Where is it?</label><input id="issue-location" required placeholder="Neighbourhood or landmark"><button type="submit" class="primary-button">Share a sample report</button><div id="form-message" class="form-message" role="status"></div></form></article>
+    </div></div></section>
+    <section class="section wrap"><div class="closing-card"><div><div class="eyebrow">BUILT AROUND LOCAL LIFE</div><h2>Good things happen<br>when a city feels connected.</h2></div><p>Amar Kolkata is a concept prototype. The information shown here is sample content; reports are saved only in this browser.</p><a href="#home" class="round-arrow" aria-label="Back to top">↑</a></div></section>
+  </main>
+  <footer><div class="wrap footer-inner"><a class="brand footer-brand" href="#home"><span class="brand-mark">আ</span><span>amar<span class="brand-accent">kolkata</span><small>YOUR NEIGHBOURHOOD, IN THE KNOW</small></span></a><span>Concept prototype • Sample listings are for demonstration</span><span>Made with care in Kolkata ✦</span></div></footer>
+  <script src="script.js"></script>
+</body>
+</html>
