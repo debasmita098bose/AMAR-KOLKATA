@@ -22,3 +22,6 @@ All listings and weather are sample content. The report form does not send anyth
 3. Add a neighbourhood selector and category filters.
 4. Decide who can submit and verify reports before adding public posting.
 5. Add real weather or transit data only after choosing a reliable source and displaying its update time.
+
+
+{still a prototype}
