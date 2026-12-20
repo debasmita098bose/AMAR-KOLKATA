@@ -71,3 +71,5 @@ Recommended next step: **Supabase** (Postgres database, authentication, image st
 ## Licence and credits
 
 Originally Amar Kolkata. Evolved into JanSetu for the Seva First Innovation Challenge.
+
+features to be updated
