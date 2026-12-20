@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Report a problem | JanSetu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main id="main" class="wrap">
+    <div class="page-head"><h1>Report a civic problem</h1><p>Tell your local authority about a problem in your ward. You will get a complaint ID to track progress.</p></div>
+    <div class="narrow">
+      <div class="note">Demo mode: your report is saved only in this browser. It is not sent to any municipality or panchayat. Do not enter phone numbers or home addresses.</div>
+      <div id="done" class="panel" hidden>
+        <div class="note ok" role="status">Report saved in demo mode.</div>
+        <p>Your complaint ID</p>
+        <div class="result-id" id="new-id"></div>
+        <p class="hint">Keep this ID. You can use it to track the complaint.</p>
+        <div class="hero-cta"><a class="btn btn-primary" id="track-link" href="track.html">Track this complaint</a><button class="btn btn-ghost" id="again" type="button">Report another problem</button></div>
+      </div>
+      <form id="f" class="panel" novalidate>
+        <div id="errs" role="alert"></div>
+        <div class="row2">
+          <div class="field"><label for="cat">Category</label><select id="cat" required></select></div>
+          <div class="field"><label for="type">Type of problem</label><select id="type" required disabled></select></div>
+        </div>
+        <div class="field"><label for="desc">What is the problem?</label><textarea id="desc" maxlength="600" required placeholder="Describe what you see and how it affects people. For example: the drain beside the school is blocked and floods the lane after rain."></textarea><div class="hint"><span id="count">0</span> / 600 characters (minimum 20)</div></div>
+        <div class="field"><label for="muni">Municipality</label><select id="muni" required></select></div>
+        <div class="row2">
+          <div class="field"><label for="ward">Ward</label><select id="ward" required></select></div>
+          <div class="field"><label for="loc">Locality</label><select id="loc" required></select></div>
+        </div>
+        <div class="field"><label for="lm">Landmark or street (optional)</label><input id="lm" maxlength="100" placeholder="For example: near the bus stand"><div class="hint">Use a public landmark, not your home address.</div></div>
+        <div class="field"><label for="photo">Photo (optional)</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><div class="hint">JPG, PNG or WebP up to 8 MB. It is resized in your browser.</div><img id="prev" class="preview" alt="Preview of your photo" hidden></div>
+        <div class="hp" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" tabindex="-1" autocomplete="off"></div>
+        <div class="field"><label class="check"><input id="ok" type="checkbox"><span>I understand this is a demo and no authority will receive this report.</span></label></div>
+        <button class="btn btn-primary" type="submit" id="go">Submit report</button>
+      </form>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    const $=id=>document.getElementById(id);
+    $('cat').innerHTML=JS.options(Object.keys(JS.CATS),'Choose a category');
+    $('type').innerHTML='<option value="">Choose a category first</option>';
+    $('muni').innerHTML=JS.options(JS.MUNIS,'Choose your municipality');
+    $('ward').innerHTML=JS.options(JS.WARDS.map(w=>String(w)),'Choose your ward').replace(/>(\d)</g,'>Ward $1<');
+    $('loc').innerHTML=JS.options(JS.LOCS,'Choose your locality');
+    $('cat').addEventListener('change',()=>{const t=JS.CATS[$('cat').value]||[];$('type').disabled=!t.length;$('type').innerHTML=t.length?JS.options(t,'Choose the type'):'<option value="">Choose a category first</option>';});
+    $('desc').addEventListener('input',()=>$('count').textContent=$('desc').value.length);
+    let photo=null;
+    $('photo').addEventListener('change',async()=>{
+      photo=null;$('prev').hidden=true;$('errs').innerHTML='';
+      try{photo=await JS.readPhoto($('photo').files[0]);if(photo){$('prev').src=photo;$('prev').hidden=false;}}
+      catch(e){$('errs').innerHTML=JS.errList([e.message]);$('photo').value='';}
+    });
+    $('f').addEventListener('submit',e=>{
+      e.preventDefault();
+      if(!$('ok').checked){$('errs').innerHTML=JS.errList(['Tick the box to confirm you understand this is a demo.']);return;}
+      const r=JS.addComplaint({category:$('cat').value,type:$('type').value,desc:$('desc').value,muni:$('muni').value,ward:$('ward').value,locality:$('loc').value,landmark:$('lm').value,photo,website:$('website').value});
+      if(!r.ok){$('errs').innerHTML=JS.errList(r.errors);$('errs').scrollIntoView({block:'center'});return;}
+      $('errs').innerHTML='';$('f').hidden=true;$('done').hidden=false;
+      $('new-id').textContent=r.complaint.id;$('track-link').href='track.html?id='+encodeURIComponent(r.complaint.id);
+      window.scrollTo({top:0});
+    });
+    $('again').addEventListener('click',()=>{$('f').reset();photo=null;$('prev').hidden=true;$('count').textContent='0';$('type').disabled=true;$('type').innerHTML='<option value="">Choose a category first</option>';$('done').hidden=true;$('f').hidden=false;});
+  </script>
+</body>
+</html>

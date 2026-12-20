@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Waste collection | JanSetu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main id="main" class="wrap">
+    <div class="page-head"><h1>Waste collection schedule</h1><p>Choose your area to see when garbage is collected.</p></div>
+    <div class="note">The timings on this page are demonstration data. They are not real government schedules. Always confirm with your municipality.</div>
+    <div class="grid g2" style="align-items:start">
+      <div>
+        <div class="panel">
+          <div class="field"><label for="district">District</label><select id="district"><option>Uttar Dinajpur</option></select></div>
+          <div class="field"><label for="muni">Municipality</label><select id="muni"></select></div>
+          <div class="row2">
+            <div class="field"><label for="ward">Ward</label><select id="ward"></select></div>
+            <div class="field"><label for="loc">Locality</label><select id="loc"></select></div>
+          </div>
+          <div id="result" aria-live="polite"><div class="empty">Choose a municipality and ward to see the schedule.</div></div>
+        </div>
+        <h2 style="margin:28px 0 12px;font-size:20px">Schedule changes and holidays</h2>
+        <div class="grid" id="changes"></div>
+      </div>
+      <div class="panel" id="missed">
+        <h2 style="font-size:22px;margin-bottom:6px">Missed collection?</h2>
+        <p class="hint">Report it here. In the demo it becomes a waste complaint you can track and the authority dashboard can see.</p>
+        <div id="done" hidden><div class="note ok" role="status">Report saved in demo mode.</div><p>Complaint ID</p><div class="result-id" id="rid"></div><p><a id="rlink" href="track.html">Track this report</a></p></div>
+        <form id="mf" novalidate>
+          <div id="errs" role="alert"></div>
+          <p class="hint" id="mwhere">Uses the area chosen on the left.</p>
+          <div class="field"><label for="mdate">Date of the missed collection</label><input id="mdate" type="date" required></div>
+          <div class="field"><label for="mnote">Anything to add? (optional)</label><textarea id="mnote" maxlength="300" placeholder="For example: the truck did not come down our lane."></textarea></div>
+          <div class="hp" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" tabindex="-1" autocomplete="off"></div>
+          <button class="btn btn-primary" type="submit">Report missed collection</button>
+        </form>
+      </div>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    const $=id=>document.getElementById(id);
+    $('muni').innerHTML=JS.options(JS.MUNIS,'Choose municipality');
+    $('ward').innerHTML=JS.options(JS.WARDS.map(String),'Choose ward').replace(/>(\d)</g,'>Ward $1<');
+    $('loc').innerHTML=JS.options(JS.LOCS);
+    $('mdate').max=JS.day(0);$('mdate').min=JS.day(-7);$('mdate').value=JS.day(0);
+    function render(){
+      const m=$('muni').value,w=$('ward').value,l=$('loc').value;
+      $('mwhere').textContent=m&&w?'Reporting for Ward '+w+', '+l+', '+m+'.':'Choose a municipality and ward on the left first.';
+      if(!m||!w){$('result').innerHTML='<div class="empty">Choose a municipality and ward to see the schedule.</div>';}
+      else{
+        const s=JS.getSchedule(m,w,l),n=JS.nextCollection(s.days),all=s.days.includes('Daily');
+        $('result').innerHTML='<div class="meta" style="display:flex;gap:8px;flex-wrap:wrap">'+(s.published?'<span class="badge pub">Published in demo dashboard</span>':'<span class="badge">Demo schedule</span>')+'</div>'+
+          '<div class="big" style="margin:10px 0 2px">'+(n?'Next collection: '+JS.esc(n.label):'No collection this week')+'</div><p class="hint">'+JS.esc(s.time)+(s.note?', '+JS.esc(s.note):'')+'</p>'+
+          '<div class="week" aria-label="Collection days">'+JS.DAYS.map(d=>'<span class="'+(all||s.days.includes(d)?'on':'')+'">'+d+'</span>').join('')+'</div>'+
+          '<p class="hint">'+(all?'Collected every day.':'Collected on '+s.days.join(', ')+'.')+' Schedule for Ward '+JS.esc(w)+', '+JS.esc(l)+', '+JS.esc(m)+'.</p>';
+      }
+      const ch=JS.notices().filter(n=>(n.cat==='Schedule change'||n.cat==='Holiday')&&(!m||n.muni===m||n.muni==='All'));
+      $('changes').innerHTML=ch.length?ch.map(JS.noticeCard).join(''):'<div class="empty">No schedule changes or holiday announcements.</div>';
+    }
+    ['muni','ward','loc'].forEach(i=>$(i).addEventListener('change',render));render();
+    $('mf').addEventListener('submit',e=>{
+      e.preventDefault();
+      const m=$('muni').value,w=$('ward').value,l=$('loc').value,d=$('mdate').value;
+      if(!m||!w){$('errs').innerHTML=JS.errList(['Choose your municipality and ward first.']);return;}
+      if(!d||d>JS.day(0)||d<JS.day(-7)){$('errs').innerHTML=JS.errList(['Choose a date within the last 7 days.']);return;}
+      const r=JS.addComplaint({category:'Waste management',type:'Irregular garbage collection',desc:'Missed garbage collection on '+JS.fmtDate(d)+'. '+$('mnote').value,muni:m,ward:w,locality:l,landmark:'',photo:null,website:$('website').value});
+      if(!r.ok){$('errs').innerHTML=JS.errList(r.errors);return;}
+      $('errs').innerHTML='';$('mf').hidden=true;$('done').hidden=false;$('rid').textContent=r.complaint.id;$('rlink').href='track.html?id='+encodeURIComponent(r.complaint.id);
+    });
+  </script>
+</body>
+</html>

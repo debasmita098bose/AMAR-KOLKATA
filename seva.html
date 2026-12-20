@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JanSetu Seva | JanSetu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main id="main" class="wrap">
+    <div class="page-head"><h1>JanSetu Seva</h1><p>Donate items, volunteer your time, rescue surplus food, support learning and care for animals in your area.</p></div>
+    <div class="note">All listings here are sample listings for the prototype. Organisers shown are not real, and nothing on this page collects money. JanSetu does not run open public fundraising. Donations are made in kind, directly to verified organisers.</div>
+    <div class="filters" style="grid-template-columns:2fr 1fr"><div><span style="font-weight:600;font-size:14px;display:block;margin-bottom:6px" id="cl">Category</span><div class="chips" id="chips" aria-labelledby="cl"></div></div>
+      <div><label for="muni">Municipality</label><select id="muni"></select></div></div>
+    <div class="grid g3" id="out" aria-live="polite"></div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    const $=id=>document.getElementById(id);
+    let cat='';
+    $('muni').innerHTML=JS.options(JS.MUNIS,'All municipalities');
+    $('chips').innerHTML=['All'].concat(JS.SEVA_CATS).map(c=>'<button type="button" class="chip" data-c="'+(c==='All'?'':JS.esc(c))+'" aria-pressed="'+(c==='All')+'">'+JS.esc(c)+'</button>').join('');
+    function render(){
+      const m=$('muni').value,l=JS.seva().filter(i=>(!cat||i.cat===cat)&&(!m||i.muni===m)).sort((a,b)=>a.date.localeCompare(b.date));
+      $('out').innerHTML=l.length?l.map(JS.sevaCard).join(''):'<div class="empty" style="grid-column:1/-1">No listings match. Try another category or municipality.</div>';
+    }
+    $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));render();});
+    $('muni').addEventListener('change',render);render();
+  </script>
+</body>
+</html>

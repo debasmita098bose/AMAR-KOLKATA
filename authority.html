@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Authority dashboard (demo) | JanSetu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main id="main" class="wrap">
+    <section id="gate" class="narrow">
+      <div class="page-head"><h1>Authority dashboard</h1><p>For municipalities and gram panchayats to manage complaints, waste schedules and local notices.</p></div>
+      <div class="note">This is a demonstration. Anyone can open it here, and it is not connected to any government system. In a real deployment, officials would sign in with accounts verified and issued by their own municipality or panchayat, and residents could never reach this page.</div>
+      <form id="login" class="panel">
+        <div class="field"><label for="m">Open the demo dashboard as</label><select id="m"></select></div>
+        <button class="btn btn-primary" type="submit">Open demo dashboard</button>
+      </form>
+    </section>
+
+    <section id="dash" hidden>
+      <div class="page-head">
+        <div class="top-line"><div><h1 id="title">Dashboard</h1></div>
+          <div class="hero-cta"><span class="badge">Demo account. Sample data.</span><button class="btn btn-ghost btn-sm" id="reset" type="button">Reset demo data</button><button class="btn btn-ghost btn-sm" id="out" type="button">Sign out</button></div></div>
+      </div>
+      <div class="grid g4" id="cards"></div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="t-c" aria-selected="true" data-p="p-c">Complaints</button>
+        <button class="tab" role="tab" id="t-s" aria-selected="false" data-p="p-s">Waste schedules</button>
+        <button class="tab" role="tab" id="t-n" aria-selected="false" data-p="p-n">Local notices</button>
+      </div>
+
+      <div id="p-c">
+        <div class="filters">
+          <div><label for="fq">Search by ID</label><input id="fq" placeholder="JS-"></div>
+          <div><label for="fc">Category</label><select id="fc"></select></div>
+          <div><label for="fw">Ward</label><select id="fw"></select></div>
+          <div><label for="fs">Status</label><select id="fs"></select></div>
+        </div>
+        <div class="dash">
+          <div class="c-list" id="list" aria-live="polite"></div>
+          <aside class="panel detail" id="detail"><div class="empty" style="border:0">Select a complaint to view and update it.</div></aside>
+        </div>
+      </div>
+
+      <div id="p-s" hidden>
+        <form class="panel narrow" id="sf">
+          <h2 style="font-size:22px;margin-bottom:6px">Publish a waste collection schedule</h2>
+          <p class="hint">Applies to both localities of the chosen ward. Residents will see it marked as published in the demo dashboard.</p>
+          <div id="se"></div>
+          <div class="field"><label for="sw">Ward</label><select id="sw"></select></div>
+          <div class="field"><span class="lbl" style="font-weight:600;font-size:14px">Collection days</span><div class="days" id="sd" style="margin-top:6px"></div></div>
+          <div class="field"><label for="st">Collection time</label><input id="st" maxlength="40" placeholder="6:30 AM to 8:30 AM"></div>
+          <div class="field"><label for="sn">Note (optional)</label><input id="sn" maxlength="120" placeholder="For example: Door-to-door collection"></div>
+          <div class="field"><label class="check"><input id="sa" type="checkbox"><span>Also announce this as a schedule change</span></label></div>
+          <button class="btn btn-primary" type="submit">Publish schedule</button>
+        </form>
+      </div>
+
+      <div id="p-n" hidden>
+        <form class="panel narrow" id="nf">
+          <h2 style="font-size:22px;margin-bottom:6px">Publish a local notice</h2>
+          <div id="ne"></div>
+          <div class="field"><label for="nt">Title</label><input id="nt" maxlength="100"></div>
+          <div class="row2"><div class="field"><label for="nc">Category</label><select id="nc"></select></div><div class="field"><label for="nd">Date</label><input id="nd" type="date"></div></div>
+          <div class="field"><label for="nx">Details</label><textarea id="nx" maxlength="500"></textarea></div>
+          <button class="btn btn-primary" type="submit">Publish notice</button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    const $=id=>document.getElementById(id);
+    let muni=null,sel=null;
+    $('m').innerHTML=JS.options(JS.MUNIS);
+    $('login').addEventListener('submit',e=>{e.preventDefault();JS.Auth.login($('m').value);boot();});
+    $('out').addEventListener('click',()=>{JS.Auth.logout();boot();});
+    $('reset').addEventListener('click',()=>{if(confirm('Reset all demo data in this browser, including reports you submitted?')){JS.resetDemo();sel=null;boot();JS.toast('Demo data reset');}});
+    document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));
+      ['p-c','p-s','p-n'].forEach(p=>$(p).hidden=p!==t.dataset.p);}));
+
+    function mineList(){return JS.complaints().filter(c=>c.muni===muni);}
+    function cards(){
+      const l=mineList(),n=a=>l.filter(c=>a.includes(c.status)).length;
+      const items=[['Total complaints',l.length],['Pending',n(['Submitted','Received','Under review'])],['In progress',n(['In progress'])],['Resolved',n(['Resolved'])]];
+      $('cards').innerHTML=items.map(i=>'<div class="stat"><b>'+i[1]+'</b><span>'+i[0]+'</span></div>').join('');
+    }
+    function list(){
+      const q=$('fq').value.trim().toLowerCase(),cat=$('fc').value,w=$('fw').value,s=$('fs').value;
+      const l=mineList().filter(c=>(!q||c.id.toLowerCase().includes(q))&&(!cat||c.category===cat)&&(!w||String(c.ward)===w)&&(!s||c.status===s))
+        .sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+      $('list').innerHTML=l.length?l.map(c=>'<button class="c-item" data-id="'+JS.esc(c.id)+'" aria-current="'+(c.id===sel)+'"><div class="top"><strong>'+JS.esc(c.id)+'</strong>'+JS.pill(c.status)+'</div>'+
+        '<small>'+JS.esc(c.type)+', Ward '+c.ward+' ('+JS.esc(c.locality)+')</small><small>'+JS.esc(JS.fmtTime(c.createdAt))+(c.demo?'':' · new')+'</small></button>').join(''):'<div class="empty">No complaints match these filters.</div>';
+    }
+    function detail(){
+      const c=sel&&JS.findComplaint(sel);
+      if(!c){$('detail').innerHTML='<div class="empty" style="border:0">Select a complaint to view and update it.</div>';return;}
+      $('detail').innerHTML='<h3>'+JS.esc(c.id)+' '+JS.pill(c.status)+'</h3><p class="hint">'+JS.esc(c.category)+': '+JS.esc(c.type)+'<br>Ward '+c.ward+', '+JS.esc(c.locality)+(c.landmark?', '+JS.esc(c.landmark):'')+'</p>'+
+        '<p>'+JS.esc(c.desc)+'</p>'+(JS.safeImg(c.photo)?'<img class="shot" src="'+JS.safeImg(c.photo)+'" alt="Photo submitted by the resident">':'<p class="hint">No photo attached.</p>')+
+        '<h3 style="margin:18px 0 10px;font-size:16px">History</h3>'+JS.timeline(c.updates)+
+        '<form id="uf" style="border-top:1px solid var(--line);padding-top:16px"><h3 style="font-size:16px;margin-bottom:10px">Update this complaint</h3><div id="ue"></div>'+
+        '<div class="field"><label for="us">Status</label><select id="us">'+JS.STATUSES.map(s=>'<option'+(s===c.status?' selected':'')+'>'+s+'</option>').join('')+'</select></div>'+
+        '<div class="field"><label for="ud">Assign to department</label><select id="ud">'+JS.options(JS.DEPTS,'Not assigned').replace('value="'+JS.esc(c.dept)+'"','value="'+JS.esc(c.dept)+'" selected')+'</select></div>'+
+        '<div class="field"><label for="ur">Remark for the resident</label><textarea id="ur" maxlength="500" placeholder="What has been done or what happens next. Required. If rejecting, explain why."></textarea></div>'+
+        '<div class="field"><label for="up">Resolution photo (optional)</label><input id="up" type="file" accept="image/jpeg,image/png,image/webp"></div>'+
+        '<button class="btn btn-primary" type="submit">Save update</button></form>';
+      $('uf').addEventListener('submit',async e=>{
+        e.preventDefault();let photo=null;
+        try{photo=await JS.readPhoto($('up').files[0]);}catch(x){$('ue').innerHTML=JS.errList([x.message]);return;}
+        const r=JS.updateComplaint(c.id,{status:$('us').value,dept:$('ud').value,remark:$('ur').value,photo,by:'Demo officer, '+muni});
+        if(!r.ok){$('ue').innerHTML=JS.errList(r.errors);return;}
+        JS.toast('Update saved for '+c.id);cards();list();detail();
+      });
+    }
+    $('list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){sel=b.dataset.id;list();detail();if(innerWidth<1040)$('detail').scrollIntoView({behavior:'smooth'});}});
+    ['fq','fc','fw','fs'].forEach(i=>$(i).addEventListener('input',list));
+
+    $('sf').addEventListener('submit',e=>{
+      e.preventDefault();const days=[...document.querySelectorAll('#sd input:checked')].map(i=>i.value);
+      const r=JS.publishSchedule({ward:$('sw').value,days,time:$('st').value,note:$('sn').value},muni);
+      if(!r.ok){$('se').innerHTML=JS.errList(r.errors);return;}
+      $('se').innerHTML='';
+      if($('sa').checked)JS.publishNotice({cat:'Schedule change',title:'Ward '+$('sw').value+' collection schedule updated',text:'New days: '+(days.length===7?'Daily':days.join(', '))+'. Time: '+$('st').value+'.',date:JS.day(0)},muni);
+      JS.toast('Schedule published (demo)');$('sf').reset();
+    });
+    $('nf').addEventListener('submit',e=>{
+      e.preventDefault();
+      const r=JS.publishNotice({title:$('nt').value,cat:$('nc').value,date:$('nd').value,text:$('nx').value},muni);
+      if(!r.ok){$('ne').innerHTML=JS.errList(r.errors);return;}
+      $('ne').innerHTML='';JS.toast('Notice published (demo)');$('nf').reset();$('nd').value=JS.day(0);
+    });
+
+    function boot(){
+      muni=JS.Auth.current();$('gate').hidden=!!muni;$('dash').hidden=!muni;
+      if(!muni)return;
+      $('title').textContent=muni;
+      $('fc').innerHTML=JS.options(Object.keys(JS.CATS),'All categories');
+      $('fw').innerHTML=JS.options(JS.WARDS.map(String),'All wards').replace(/>(\d)</g,'>Ward $1<');
+      $('fs').innerHTML=JS.options(JS.STATUSES,'All statuses');
+      $('sw').innerHTML=JS.options(JS.WARDS.map(String),'Choose a ward').replace(/>(\d)</g,'>Ward $1<');
+      $('sd').innerHTML=JS.DAYS.map(d=>'<label><input type="checkbox" value="'+d+'">'+d+'</label>').join('');
+      $('nc').innerHTML=JS.options(JS.NOTICE_CATS.concat(['Holiday']));
+      $('nd').value=JS.day(0);
+      cards();list();detail();
+    }
+    boot();
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Community | JanSetu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main id="main" class="wrap">
+    <div class="page-head"><h1>JanSetu Community</h1><p>Announcements, programmes, events and notices from your area.</p></div>
+    <div class="note">Most items here are sample listings. Notices published from the demo authority dashboard are labelled as such. None are real government announcements.</div>
+    <div class="filters">
+      <div><label for="q">Search</label><input id="q" type="search" placeholder="Try workshop or clean-up"></div>
+      <div><label for="cat">Category</label><select id="cat"></select></div>
+      <div><label for="muni">Location</label><select id="muni"></select></div>
+      <div><label for="when">Date</label><select id="when"><option value="">Any date</option><option value="7">Next 7 days</option><option value="30">Next 30 days</option><option value="past">Past notices</option></select></div>
+    </div>
+    <div class="grid g3" id="out" aria-live="polite"></div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    const $=id=>document.getElementById(id);
+    $('cat').innerHTML=JS.options(JS.NOTICE_CATS,'All categories');
+    $('muni').innerHTML=JS.options(JS.MUNIS,'All locations');
+    function render(){
+      const q=$('q').value.trim().toLowerCase(),c=$('cat').value,m=$('muni').value,w=$('when').value,t=JS.day(0),end=n=>JS.day(+n);
+      const l=JS.notices().filter(n=>n.cat!=='Schedule change'&&n.cat!=='Holiday')
+        .filter(n=>(!q||(n.title+' '+n.text).toLowerCase().includes(q))&&(!c||n.cat===c)&&(!m||n.muni===m||n.muni==='All')&&
+          (!w||(w==='past'?n.date<t:(n.date>=t&&n.date<=end(w)))));
+      $('out').innerHTML=l.length?l.map(JS.noticeCard).join(''):'<div class="empty" style="grid-column:1/-1">Nothing matches these filters. Try widening the date or category.</div>';
+    }
+    ['q','cat','muni','when'].forEach(i=>$(i).addEventListener('input',render));render();
+  </script>
+</body>
+</html>

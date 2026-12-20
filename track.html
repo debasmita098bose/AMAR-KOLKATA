@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track a complaint | JanSetu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main id="main" class="wrap">
+    <div class="page-head"><h1>Track a complaint</h1><p>Enter your complaint ID to see its status and every update from the authority.</p></div>
+    <div class="grid g2" style="align-items:start">
+      <div>
+        <form id="f" class="panel" novalidate>
+          <div class="field"><label for="cid">Complaint ID</label><input id="cid" placeholder="For example: JS-DEMO-001" autocomplete="off"></div>
+          <button class="btn btn-primary" type="submit">Find complaint</button>
+          <p class="hint" style="margin-top:12px">Only the category, ward, status and updates are shown. No personal details are stored or displayed. Try <b>JS-DEMO-001</b> to see a sample.</p>
+        </form>
+        <h2 style="margin:28px 0 12px;font-size:20px">Reports from this device</h2>
+        <div id="mine" class="c-list"></div>
+      </div>
+      <div id="out" aria-live="polite"><div class="empty">Your complaint will appear here.</div></div>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    const $=id=>document.getElementById(id);
+    function show(id){
+      const c=JS.findComplaint(id);
+      if(!c){$('out').innerHTML='<div class="empty">No complaint found with that ID. Check the ID and try again.</div>';return;}
+      $('out').innerHTML='<div class="panel">'+(c.demo?'<span class="badge">Sample complaint</span> ':'<span class="badge pub">Saved in this browser</span> ')+
+        '<h2 style="margin:10px 0 4px;font-size:24px">'+JS.esc(c.id)+'</h2><p>'+JS.pill(c.status)+'</p>'+
+        '<dl class="facts"><dt>Category</dt><dd>'+JS.esc(c.category)+': '+JS.esc(c.type)+'</dd><dt>Location</dt><dd>Ward '+c.ward+', '+JS.esc(c.locality)+', '+JS.esc(c.muni)+'</dd><dt>Submitted</dt><dd>'+JS.esc(JS.fmtTime(c.createdAt))+'</dd>'+
+        (c.dept?'<dt>Assigned to</dt><dd>'+JS.esc(c.dept)+'</dd>':'')+'</dl>'+
+        '<p style="margin-top:14px">'+JS.esc(c.desc)+'</p>'+(JS.safeImg(c.photo)?'<img class="shot" src="'+JS.safeImg(c.photo)+'" alt="Photo submitted with the complaint">':'')+
+        '<h3 style="margin:20px 0 12px">Updates</h3>'+JS.timeline(c.updates)+'</div>';
+    }
+    $('f').addEventListener('submit',e=>{e.preventDefault();const v=$('cid').value.trim();if(!v){$('out').innerHTML='<div class="empty">Enter a complaint ID first.</div>';return;}history.replaceState(null,'','?id='+encodeURIComponent(v));show(v);});
+    const mine=JS.mine().map(JS.findComplaint).filter(Boolean);
+    $('mine').innerHTML=mine.length?mine.map(c=>'<button class="c-item" data-id="'+JS.esc(c.id)+'"><div class="top"><strong>'+JS.esc(c.id)+'</strong>'+JS.pill(c.status)+'</div><small>'+JS.esc(c.type)+', Ward '+c.ward+'</small></button>').join(''):'<div class="empty">Reports you submit on this device will be listed here.</div>';
+    $('mine').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){$('cid').value=b.dataset.id;show(b.dataset.id);$('out').scrollIntoView({behavior:'smooth',block:'start'});}});
+    const q=new URLSearchParams(location.search).get('id');if(q){$('cid').value=q;show(q);}
+  </script>
+</body>
+</html>
